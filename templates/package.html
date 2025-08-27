@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Info.Name}} - Cupertino Package Registry</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1><a href="/">Cupertino Package Registry</a></h1>
+        <nav>
+            <a href="/">packages</a>
+            <a href="/api/packages">api</a>
+            <a href="/health">status</a>
+        </nav>
+    </header>
+
+    <main>
+        <h1>{{.Info.Name}}</h1>
+        <p>{{.Info.Description}}</p>
+
+        <div class="stats">
+            <p>latest: {{.Info.Latest}}</p>
+            <p>downloads: {{.Info.Downloads}}</p>
+            {{if .Info.License}}<p>license: {{.Info.License}}</p>{{end}}
+            {{if .Info.Homepage}}<p>homepage: <a href="{{.Info.Homepage}}">{{.Info.Homepage}}</a></p>{{end}}
+        </div>
+
+        <h2>install</h2>
+        <div class="install-command">cupertino install {{.Info.Name}}</div>
+        <div class="install-command">cupertino install {{.Info.Name}}@{{.Info.Latest}}</div>
+
+        <h2>versions</h2>
+        {{if .Packages}}
+            {{range .Packages}}
+            <div class="version">
+                <div class="version-header">
+                    v{{.Version}} - {{.UploadDate.Format "2006-01-02"}}
+                </div>
+
+                <div class="version-info">
+                    <div>size: {{formatBytes .Size}}</div>
+                    <div>checksum: <span class="checksum">{{.Checksum}}</span></div>
+                </div>
+
+                {{if .Dependencies}}
+                <div class="dependencies">
+                    <strong>dependencies:</strong>
+                    <ul>
+                        {{range $name, $version := .Dependencies}}
+                        <li>{{$name}}: {{$version}}</li>
+                        {{end}}
+                    </ul>
+                </div>
+                {{end}}
+
+                {{if .Files}}
+                <div class="files">
+                    <strong>files:</strong>
+                    {{range $src, $dst := .Files}}
+                    <div class="file-mapping">{{$src}} → {{$dst}}</div>
+                    {{end}}
+                </div>
+                {{end}}
+
+                <div>
+                    <a href="{{.DownloadURL}}">download</a> |
+                    <span class="install-command">cupertino install {{.Name}}@{{.Version}}</span>
+                    <button class="copy-btn" data-command="cupertino install {{.Name}}@{{.Version}}">copy</button>
+                </div>
+            </div>
+            {{end}}
+        {{else}}
+            <p>no versions available</p>
+        {{end}}
+    </main>
+
+    <footer>
+        <a href="/">back to packages</a>
+        <a href="/api/packages/{{.Info.Name}}">api</a>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

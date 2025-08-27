@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cupertino Package Registry</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>Cupertino Package Registry</h1>
+        <nav>
+            <a href="/">packages</a>
+            <a href="/api/packages">api</a>
+            <a href="/health">status</a>
+        </nav>
+    </header>
+
+    <main>
+        {{if .Stats}}
+        <div class="stats">
+            <p>packages: {{.Stats.total_packages}}</p>
+            <p>versions: {{.Stats.total_versions}}</p>
+            <p>downloads: {{.Stats.total_downloads}}</p>
+        </div>
+        {{end}}
+
+        <h2>search</h2>
+        <form id="search-form">
+            <input type="text" id="search-input" placeholder="search packages...">
+            <button type="submit">search</button>
+        </form>
+        <div id="search-results"></div>
+
+        <h2>packages</h2>
+        {{if .Packages}}
+            {{range .Packages}}
+            <div class="package">
+                <div class="package-name">
+                    <a href="/packages/{{.Name}}">{{.Name}}</a>
+                </div>
+                <div class="package-description">{{.Description}}</div>
+                <div class="package-meta">
+                    version: {{.Latest}} | downloads: {{.Downloads}}{{if .License}} | license: {{.License}}{{end}}
+                </div>
+                <div class="install-command">cupertino install {{.Name}}</div>
+            </div>
+            {{end}}
+        {{else}}
+            <p>no packages available</p>
+        {{end}}
+
+        <h2>usage</h2>
+        <p>install the cupertino package manager, then:</p>
+        <div class="install-command">cupertino search &lt;package&gt;</div>
+        <div class="install-command">cupertino install &lt;package&gt;</div>
+        <div class="install-command">cupertino install &lt;package&gt;@&lt;version&gt;</div>
+    </main>
+
+    <footer>
+        <a href="/api/packages">api docs</a>
+        <a href="/health">health</a>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
