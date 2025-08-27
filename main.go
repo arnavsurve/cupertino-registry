@@ -12,9 +12,14 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	// Load .env file if it exists
+	godotenv.Load()
+	
 	config := loadConfig()
 	
 	if err := ensureDirectories(config); err != nil {
